@@ -176,6 +176,7 @@ grafted/
 ├── module.json                     # Foundry VTT v14 module manifest
 ├── release-please-config.json      # Changelog & version sync config
 ├── .release-please-manifest.json   # Release Please version state
+├── release.ps1                     # Local release script using GitHub CLI (gh)
 ├── CHANGELOG.md                    # Auto-generated release changelog
 └── README.md                       # Documentation
 ```
@@ -190,5 +191,21 @@ This repository uses **Release Please** and [Conventional Commits](https://www.c
 - `perf: ...` — Patch release (**Performance Improvements**)
 - `feat: ...` — Minor release (**Features**)
 - `feat!: ...` — Major release (**Breaking Changes**)
+
+### Local Releases with GitHub CLI (`gh`)
+
+You can also cut and publish a full Foundry VTT release directly from Windows using [`release.ps1`](release.ps1) (requires [GitHub CLI](https://cli.github.com/) logged in via `gh auth login`):
+
+```powershell
+# Preview next version, CHANGELOG.md entry, and module.zip contents
+.\release.ps1 -DryRun
+
+# Auto-detect version from Conventional Commits, update CHANGELOG.md & module.json, tag, and publish
+.\release.ps1
+
+# Force a specific bump or explicit version
+.\release.ps1 -Bump patch
+.\release.ps1 -Version 1.2.0
+```
 
 Found a bug or have a feature idea? Open an issue on [GitHub Issues](https://github.com/Xiques-L/grafted/issues).

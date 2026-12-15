@@ -59,6 +59,7 @@ jobs:
             --exclude='release-please-config.json' \
             --exclude='.release-please-manifest.json' \
             --exclude='version.txt' \
+            --exclude='release.ps1' \
             ./ "$STAGE_DIR/"
 
           jq \
