@@ -1,0 +1,13 @@
+{
+  "TYPES": {
+    "Item": {
+      "grafted.boneGraft": "Bone Graft",
+      "grafted.boneGraftPl": "Bone Grafts"
+    }
+  },
+  "GRAFTED": {
+    "AttuneRestrictedTooltip": "Only an Assistant Gamemaster or Gamemaster can attune or unattune Bone Grafts.",
+    "AttuneRestrictedWarn": "Only an Assistant Gamemaster or Gamemaster can attune or unattune Bone Grafts.",
+    "DeleteRestrictedWarn": "Only an Assistant Gamemaster or Gamemaster can delete Bone Grafts."
+  }
+}
