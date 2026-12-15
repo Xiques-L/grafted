@@ -40,6 +40,7 @@
   ],
   "esmodules": ["main.js"],
   "url": "https://github.com/Xiques-L/grafted",
+  "readme": "https://github.com/Xiques-L/grafted/blob/main/README.md",
   "bugs": "https://github.com/Xiques-L/grafted/issues",
   "changelog": "https://github.com/Xiques-L/grafted/blob/main/CHANGELOG.md",
   "manifest": "https://github.com/Xiques-L/grafted/releases/latest/download/module.json",
