@@ -1,0 +1,88 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: release-please-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run Release Please
+        id: release
+        uses: googleapis/release-please-action@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+      - name: Checkout release tag
+        if: ${{ steps.release.outputs.release_created == 'true' }}
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.release.outputs.tag_name }}
+
+      - name: Package Foundry VTT module
+        if: ${{ steps.release.outputs.release_created == 'true' }}
+        env:
+          TAG_NAME: ${{ steps.release.outputs.tag_name }}
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          set -euo pipefail
+
+          STAGE_DIR="${RUNNER_TEMP}/grafted-stage"
+          OUT_DIR="${RUNNER_TEMP}/grafted-dist"
+          rm -rf "$STAGE_DIR" "$OUT_DIR"
+          mkdir -p "$STAGE_DIR" "$OUT_DIR"
+
+          rsync -a \
+            --exclude='.git' \
+            --exclude='.git/' \
+            --exclude='.github/' \
+            --exclude='.gitignore' \
+            --exclude='.gitattributes' \
+            --exclude='.vscode/' \
+            --exclude='.idea/' \
+            --exclude='.DS_Store' \
+            --exclude='Thumbs.db' \
+            --exclude='node_modules/' \
+            --exclude='release-please-config.json' \
+            --exclude='.release-please-manifest.json' \
+            --exclude='version.txt' \
+            ./ "$STAGE_DIR/"
+
+          jq \
+            --arg version "$VERSION" \
+            --arg manifest "https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/module.json" \
+            --arg download "https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG_NAME}/module.zip" \
+            '.version = $version | .manifest = $manifest | .download = $download' \
+            "$STAGE_DIR/module.json" > "$OUT_DIR/module.json"
+
+          cp "$OUT_DIR/module.json" "$STAGE_DIR/module.json"
+
+          (cd "$STAGE_DIR" && zip -r "$OUT_DIR/module.zip" .)
+
+          echo "=== Packaged module.json ==="
+          cat "$OUT_DIR/module.json"
+          echo "=== Packaged module.zip contents ==="
+          unzip -l "$OUT_DIR/module.zip"
+
+      - name: Upload Foundry release assets
+        if: ${{ steps.release.outputs.release_created == 'true' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: ${{ steps.release.outputs.tag_name }}
+        run: |
+          gh release upload "$TAG_NAME" \
+            "${RUNNER_TEMP}/grafted-dist/module.json" \
+            "${RUNNER_TEMP}/grafted-dist/module.zip" \
+            --clobber
